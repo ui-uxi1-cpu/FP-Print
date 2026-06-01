@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fabric IQ — Performance Intelligence Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Spline+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===========================================================
+   FABRIC IQ — Performance Intelligence Console
+   Aesthetic: calm, editorial operations console.
+   Warm neutral paper + ink, clay signature accent,
+   semantic status system. Clear hierarchy, honest data.
+=========================================================== */
+
+:root{
+  /* paper / surfaces */
+  --bg-0:#FAF8F4;          /* page */
+  --bg-1:#FFFFFF;          /* raised card */
+  --bg-2:#F3F0E9;          /* sunken track */
+  --bg-3:#EBE6DC;          /* deep track */
+
+  /* ink scale */
+  --ink-0:#1C1B17;         /* headings */
+  --ink-1:#3E3A33;         /* body strong */
+  --ink-2:#6C675C;         /* secondary */
+  --ink-3:#9B9588;         /* muted */
+
+  /* lines */
+  --line:rgba(28,27,23,0.09);
+  --line-h:rgba(28,27,23,0.17);
+
+  /* brand */
+  --accent:#23211C;        /* primary / active ink */
+  --clay:#A8643C;          /* signature warm */
+  --clay-soft:#C6895F;
+  --clay-bg:#F6ECE2;
+
+  /* semantic status */
+  --ok:#1A7A42;  --ok-bg:#ECF6EF;  --ok-soft:#3FA968;  --ok-line:rgba(26,122,66,.18);
+  --warn:#9A6B10;--warn-bg:#FAF2E0;--warn-soft:#C8992E;--warn-line:rgba(154,107,16,.18);
+  --crit:#C4321C;--crit-bg:#FBEDE9;--crit-soft:#E2725A;--crit-line:rgba(196,50,28,.18);
+  --info:#1D5FA5;--info-bg:#EBF1FA;--info-soft:#4A8FDD;--info-line:rgba(29,95,165,.18);
+
+  --radius:10px;
+  --radius-lg:16px;
+  --radius-sm:8px;
+  --shadow-sm:0 1px 2px rgba(28,27,23,.05);
+  --shadow-md:0 2px 10px rgba(28,27,23,.06),0 1px 3px rgba(28,27,23,.05);
+  --shadow-lg:0 12px 34px -10px rgba(28,27,23,.18);
+
+  --font:'Spline Sans',-apple-system,system-ui,sans-serif;
+  --display:'Bricolage Grotesque','Spline Sans',sans-serif;
+  --mono:'Spline Sans Mono',ui-monospace,monospace;
+
+  --t:.2s cubic-bezier(.4,0,.2,1);
+  --sidebar-w:248px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font);
+  background:var(--bg-0);
+  color:var(--ink-0);
+  font-size:14px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--clay-bg);color:var(--clay)}
+button{font-family:inherit;cursor:pointer}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--bg-3);border-radius:10px;border:2px solid var(--bg-0)}
+::-webkit-scrollbar-thumb:hover{background:var(--ink-3)}
+
+/* ============ APP SHELL ============ */
+.app{display:flex;min-height:100vh}
+
+/* ---- Sidebar ---- */
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  background:var(--bg-1);
+  border-right:1px solid var(--line);
+  display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;
+}
+.brand{
+  display:flex;align-items:center;gap:12px;
+  padding:22px 22px 20px;
+  border-bottom:1px solid var(--line);
+}
+.brand-mark{
+  width:38px;height:38px;border-radius:11px;flex-shrink:0;
+  background:linear-gradient(145deg,var(--clay),#7c4628);
+  display:grid;place-items:center;
+  box-shadow:0 4px 12px -2px rgba(168,100,60,.45);
+}
+.brand-mark svg{width:21px;height:21px}
+.brand-text h1{
+  font-family:var(--display);font-weight:700;font-size:18px;
+  letter-spacing:-.02em;color:var(--ink-0);line-height:1.05;
+}
+.brand-text span{font-size:11px;color:var(--ink-3);font-weight:500;letter-spacing:.02em}
+
+.nav{padding:16px 12px;flex:1}
+.nav-label{
+  font-size:10.5px;font-weight:600;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--ink-3);
+  padding:0 12px 10px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:12px;
+  width:100%;border:none;background:none;text-align:left;
+  padding:11px 12px;border-radius:var(--radius-sm);
+  color:var(--ink-2);font-size:13.5px;font-weight:500;
+  transition:var(--t);margin-bottom:3px;position:relative;
+}
+.nav-item svg{width:18px;height:18px;flex-shrink:0;stroke-width:1.9}
+.nav-item:hover{background:var(--bg-2);color:var(--ink-0)}
+.nav-item.active{background:var(--accent);color:#fff;box-shadow:var(--shadow-sm)}
+.nav-item .step-no{
+  margin-left:auto;font-family:var(--mono);font-size:11px;
+  opacity:.45;font-weight:500;
+}
+.nav-item.active .step-no{opacity:.6}
+
+.sidebar-foot{padding:14px;border-top:1px solid var(--line)}
+.user{
+  display:flex;align-items:center;gap:11px;
+  padding:9px;border-radius:var(--radius-sm);
+}
+.user-avatar{
+  width:36px;height:36px;border-radius:10px;flex-shrink:0;
+  background:var(--bg-2);border:1px solid var(--line);
+  display:grid;place-items:center;
+  font-family:var(--display);font-weight:700;font-size:13px;color:var(--ink-1);
+}
+.user-info .un{font-size:13px;font-weight:600;color:var(--ink-0);line-height:1.2}
+.user-info .ur{font-size:11px;color:var(--ink-3)}
+
+/* ---- Main ---- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+
+.topbar{
+  position:sticky;top:0;z-index:40;
+  background:rgba(250,248,244,.82);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:18px;
+  padding:16px 30px;
+}
+.topbar-titles{flex-shrink:0}
+.topbar-eyebrow{
+  font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--clay);margin-bottom:2px;
+}
+.topbar h2{font-family:var(--display);font-size:21px;font-weight:700;letter-spacing:-.02em;color:var(--ink-0)}
+.topbar-spacer{flex:1}
+
+.search{
+  position:relative;width:340px;max-width:38vw;
+}
+.search input{
+  width:100%;height:42px;border-radius:var(--radius);
+  border:1px solid var(--line);background:var(--bg-1);
+  padding:0 14px 0 42px;font-family:var(--font);font-size:13.5px;color:var(--ink-0);
+  transition:var(--t);box-shadow:var(--shadow-sm);
+}
+.search input::placeholder{color:var(--ink-3)}
+.search input:focus{outline:none;border-color:var(--clay-soft);box-shadow:0 0 0 3px var(--clay-bg)}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--ink-3);pointer-events:none}
+
+/* attention bell */
+.bell-wrap{position:relative}
+.bell{
+  position:relative;width:42px;height:42px;border-radius:var(--radius);
+  background:var(--bg-1);border:1px solid var(--line);
+  display:grid;place-items:center;color:var(--ink-1);
+  transition:var(--t);box-shadow:var(--shadow-sm);
+}
+.bell:hover{border-color:var(--line-h);color:var(--ink-0)}
+.bell svg{width:19px;height:19px}
+.bell-badge{
+  position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;
+  border-radius:10px;background:var(--crit);color:#fff;
+  font-family:var(--mono);font-size:10.5px;font-weight:600;
+  display:grid;place-items:center;border:2px solid var(--bg-0);
+}
+.bell-panel{
+  position:absolute;top:52px;right:0;width:380px;
+  background:var(--bg-1);border:1px solid var(--line);
+  border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);
+  opacity:0;visibility:hidden;transform:translateY(-8px);
+  transition:var(--t);z-index:60;overflow:hidden;
+}
+.bell-panel.show{opacity:1;visibility:visible;transform:translateY(0)}
+.bell-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:15px 18px;border-bottom:1px solid var(--line);
+}
+.bell-head h4{font-size:13px;font-weight:700;color:var(--ink-0)}
+.bell-list{max-height:60vh;overflow-y:auto;padding:6px}
+.alert{
+  display:flex;gap:12px;padding:11px 12px;border-radius:var(--radius-sm);
+  transition:var(--t);text-align:left;width:100%;border:none;background:none;
+}
+.alert:hover{background:var(--bg-2)}
+.alert-icon{
+  width:30px;height:30px;border-radius:9px;flex-shrink:0;
+  display:grid;place-items:center;
+}
+.alert-icon svg{width:15px;height:15px}
+.alert-body{min-width:0}
+.alert-tag{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:1px}
+.alert-title{font-size:13px;font-weight:600;color:var(--ink-0);line-height:1.25}
+.alert-sub{font-size:11.5px;color:var(--ink-3);margin-top:1px;font-family:var(--mono)}
+
+/* ============ VIEW / PAGE ============ */
+.view{display:none;padding:28px 30px 60px;max-width:1320px;margin:0 auto;width:100%}
+.view.active{display:block;animation:rise .34s cubic-bezier(.2,.7,.3,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px;flex-wrap:wrap}
+.page-head .pt{font-family:var(--display);font-size:26px;font-weight:700;letter-spacing:-.025em;color:var(--ink-0);line-height:1.1}
+.page-head .ps{font-size:13.5px;color:var(--ink-2);margin-top:5px;max-width:60ch}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:7px 13px;border-radius:99px;font-size:12px;font-weight:600;
+  border:1px solid transparent;
+}
+.chip .dot{width:7px;height:7px;border-radius:50%}
+.chip.ink{background:var(--bg-1);border-color:var(--line);color:var(--ink-1)}
+.chip.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-line)}
+.chip.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-line)}
+.chip.crit{background:var(--crit-bg);color:var(--crit);border-color:var(--crit-line)}
+.chip.info{background:var(--info-bg);color:var(--info);border-color:var(--info-line)}
+
+/* ============ KPI ROW ============ */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+.kpi{
+  background:var(--bg-1);border:1px solid var(--line);border-radius:var(--radius-lg);
+  padding:18px 18px 16px;text-align:left;transition:var(--t);position:relative;overflow:hidden;
+  box-shadow:var(--shadow-sm);
+}
+.kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent-bar,var(--bg-3));opacity:0;transition:var(--t)}
+.kpi[data-action]:hover{border-color:var(--line-h);box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.kpi[data-action]:hover::after{opacity:1}
+.kpi[data-action]{cursor:pointer}
+.kpi-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.kpi-label{font-size:12px;font-weight:600;color:var(--ink-2);letter-spacing:.01em}
+.kpi-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex-shrink:0}
+.kpi-ic svg{width:17px;height:17px}
+.kpi-val{font-family:var(--display);font-size:30px;font-weight:700;letter-spacing:-.03em;color:var(--ink-0);line-height:1}
+.kpi-sub{font-size:12px;color:var(--ink-3);margin-top:7px;display:flex;align-items:center;gap:6px}
+.kpi-sub b{color:var(--ink-1);font-weight:600;font-family:var(--mono);font-size:11.5px}
+.kpi-cta{font-size:11px;color:var(--clay);font-weight:600;margin-top:9px;display:flex;align-items:center;gap:4px;opacity:0;transition:var(--t)}
+.kpi[data-action]:hover .kpi-cta{opacity:1}
+.kpi-cta svg{width:12px;height:12px}
+
+/* ============ CONTROLS PANEL ============ */
+.panel{
+  background:var(--bg-1);border:1px solid var(--line);border-radius:var(--radius-lg);
+  padding:16px 18px;margin-bottom:20px;box-shadow:var(--shadow-sm);
+}
+.panel-row{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:150px}
+.field label{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.select,.field-static{
+  height:40px;border-radius:var(--radius-sm);border:1px solid var(--line);
+  background:var(--bg-1);padding:0 34px 0 13px;font-family:var(--font);font-size:13px;
+  color:var(--ink-0);transition:var(--t);font-weight:500;
+  appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%239B9588' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 5 7 9 11 5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;cursor:pointer;
+}
+.select:focus{outline:none;border-color:var(--clay-soft);box-shadow:0 0 0 3px var(--clay-bg)}
+.select:hover{border-color:var(--line-h)}
+.btn{
+  height:40px;padding:0 16px;border-radius:var(--radius-sm);
+  font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px;
+  transition:var(--t);border:1px solid transparent;white-space:nowrap;
+}
+.btn svg{width:15px;height:15px;stroke-width:2.1}
+.btn-ghost{background:var(--bg-1);border-color:var(--line);color:var(--ink-1)}
+.btn-ghost:hover{background:var(--bg-2);border-color:var(--line-h);color:var(--ink-0)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#000;box-shadow:var(--shadow-md)}
+.btn-clay{background:var(--clay);color:#fff}
+.btn-clay:hover{background:#925333;box-shadow:0 4px 14px -3px rgba(168,100,60,.5)}
+
+.result-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding:0 2px}
+.result-bar .rc{font-size:13px;color:var(--ink-2)}
+.result-bar .rc b{color:var(--ink-0);font-weight:700}
+
+/* ============ FABRIC GRID ============ */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.fcard{
+  background:var(--bg-1);border:1px solid var(--line);border-radius:var(--radius-lg);
+  overflow:hidden;transition:var(--t);cursor:pointer;display:flex;flex-direction:column;
+  box-shadow:var(--shadow-sm);
+}
+.fcard:hover{border-color:var(--line-h);box-shadow:var(--shadow-lg);transform:translateY(-3px)}
+.fcard-swatch{height:128px;position:relative;overflow:hidden}
+.fcard-swatch .ovl{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.28))}
+.fcard:hover .fcard-swatch::before{transform:scale(1.06)}
+.fcard-swatch::before{content:"";position:absolute;inset:0;transition:transform .5s cubic-bezier(.2,.7,.3,1)}
+.badge{
+  position:absolute;top:11px;left:11px;z-index:2;
+  padding:5px 10px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:.02em;
+  backdrop-filter:blur(6px);
+}
+.badge.approved{background:rgba(236,246,239,.92);color:var(--ok)}
+.badge.pending{background:rgba(250,242,224,.92);color:var(--warn)}
+.badge.rejected{background:rgba(251,237,233,.92);color:var(--crit)}
+.attn-dot{
+  position:absolute;top:11px;right:11px;z-index:2;width:26px;height:26px;border-radius:50%;
+  background:var(--crit);display:grid;place-items:center;box-shadow:0 2px 8px rgba(196,50,28,.5);
+  animation:pulse 2s infinite;
+}
+.attn-dot svg{width:14px;height:14px}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(196,50,28,.4)}50%{box-shadow:0 0 0 7px rgba(196,50,28,0)}}
+.fcard-body{padding:15px 16px 16px;display:flex;flex-direction:column;gap:13px;flex:1}
+.fcard-head .fcode{font-family:var(--mono);font-size:11px;color:var(--clay);font-weight:600;letter-spacing:.02em}
+.fcard-head .fdate{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);float:right}
+.fcard-head .fname{font-family:var(--display);font-size:17px;font-weight:700;color:var(--ink-0);letter-spacing:-.02em;margin-top:4px;line-height:1.15}
+.fmeta{display:flex;gap:14px;font-size:12px;color:var(--ink-2)}
+.fmeta b{color:var(--ink-1);font-weight:600}
+
+.util{background:var(--bg-2);border-radius:var(--radius-sm);padding:11px 12px}
+.util-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.util-top .ut{font-size:11px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em}
+.util-top .un{font-family:var(--mono);font-size:11px;color:var(--ink-1);font-weight:600}
+.util-bar{height:7px;border-radius:99px;background:var(--bg-3);display:flex;overflow:hidden;gap:1.5px}
+.util-bar i{display:block;height:100%}
+.util-bar .s-live{background:var(--ok-soft)}
+.util-bar .s-smpl{background:var(--info-soft)}
+.util-bar .s-spr{background:var(--clay-soft)}
+.util-bar .s-drft{background:var(--bg-3);border:1px dashed var(--ink-3);box-sizing:border-box}
+.util-legend{display:flex;gap:13px;margin-top:9px}
+.util-legend .li{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink-2)}
+.util-legend .li b{font-family:var(--mono);color:var(--ink-0);font-weight:600}
+.util-legend .sw{width:8px;height:8px;border-radius:3px}
+
+.fstats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden}
+.fstat{background:var(--bg-1);padding:9px 10px}
+.fstat .fl{font-size:10px;color:var(--ink-3);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.fstat .fv{font-family:var(--display);font-size:16px;font-weight:700;color:var(--ink-0);margin-top:2px;letter-spacing:-.02em}
+
+.stock-line{display:flex;align-items:center;justify-content:space-between;font-size:12px}
+.stock-line .sl{color:var(--ink-2)}
+.stock-tag{padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:600;font-family:var(--mono)}
+.stock-tag.healthy{background:var(--ok-bg);color:var(--ok)}
+.stock-tag.low{background:var(--warn-bg);color:var(--warn)}
+.stock-tag.out{background:var(--crit-bg);color:var(--crit)}
+
+.flags{display:flex;gap:6px;flex-wrap:wrap}
+.flag{padding:4px 9px;border-radius:6px;font-size:10.5px;font-weight:600;letter-spacing:.01em}
+.flag.crit{background:var(--crit-bg);color:var(--crit)}
+.flag.warn{background:var(--warn-bg);color:var(--warn)}
+.flag.ok{background:var(--ok-bg);color:var(--ok)}
+.flag.info{background:var(--info-bg);color:var(--info)}
+
+.empty{
+  grid-column:1/-1;text-align:center;padding:64px 20px;
+  background:var(--bg-1);border:1px dashed var(--line-h);border-radius:var(--radius-lg);
+}
+.empty svg{width:54px;height:54px;color:var(--ink-3);margin-bottom:14px;stroke-width:1.4}
+.empty h3{font-family:var(--display);font-size:18px;color:var(--ink-1);margin-bottom:5px}
+.empty p{font-size:13px;color:var(--ink-3)}
+
+/* ============ EXPLORER ============ */
+.toolbar{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  background:var(--bg-1);border:1px solid var(--line);border-radius:var(--radius-lg);
+  padding:14px 18px;margin-bottom:20px;box-shadow:var(--shadow-sm);
+}
+.toolbar label{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.toolbar .select{min-width:320px;flex:1;max-width:440px}
+
+.detail{
+  display:grid;grid-template-columns:230px 1fr;gap:0;
+  background:var(--bg-1);border:1px solid var(--line);border-radius:var(--radius-lg);
+  overflow:hidden;margin-bottom:24px;box-shadow:var(--shadow-sm);
+}
+.detail-swatch{position:relative;min-height:230px}
+.detail-swatch .badge{top:14px;left:14px}
+.detail-info{padding:22px 24px}
+.detail-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.detail-code{font-family:var(--mono);font-size:12px;color:var(--clay);font-weight:600;background:var(--clay-bg);padding:4px 10px;border-radius:6px}
+.detail-title{font-family:var(--display);font-size:24px;font-weight:700;letter-spacing:-.025em;color:var(--ink-0);margin-bottom:18px}
+.spec-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding-top:16px;border-top:1px solid var(--line)}
+.spec .sl{font-size:11px;color:var(--ink-3);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
+.spec .sv{font-size:14px;color:var(--ink-0);font-weight:600}
+.spec .sv .mono{font-family:var(--mono);font-size:13px}
+
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:14px}
+.section-head h3{font-family:var(--display);font-size:18px;font-weight:700;letter-spacing:-.02em;color:var(--ink-0)}
+.section-head .hint{font-size:12px;color:var(--ink-3)}
+
+.table-card{background:var(--bg-1);border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-sm)}
+.tbl-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{
+  text-align:left;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--ink-3);padding:13px 16px;background:var(--bg-2);border-bottom:1px solid var(--line);
+  white-space:nowrap;
+}
+tbody td{padding:13px 16px;border-bottom:1px solid var(--line);color:var(--ink-1);vertical-align:middle}
+.row-main{transition:var(--t)}
+.row-main:hover{background:var(--bg-2);cursor:pointer}
+.row-main.open{background:var(--clay-bg)}
+.chev{
+  width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:var(--bg-1);
+  display:grid;place-items:center;color:var(--ink-2);transition:var(--t);
+}
+.chev svg{width:13px;height:13px;transition:var(--t)}
+.row-main.open .chev{background:var(--clay);color:#fff;border-color:var(--clay)}
+.row-main.open .chev svg{transform:rotate(90deg)}
+.cell-sku{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--clay)}
+.cell-name{font-weight:600;color:var(--ink-0)}
+.cell-rev{font-family:var(--mono);font-weight:600;color:var(--ink-0)}
+.pstatus{padding:4px 10px;border-radius:99px;font-size:11px;font-weight:600}
+.pstatus.live{background:var(--ok-bg);color:var(--ok)}
+.pstatus.draft{background:var(--bg-2);color:var(--ink-2)}
+.hl{padding:4px 10px;border-radius:6px;font-size:11px;font-weight:600;white-space:nowrap}
+.hl.top{background:var(--ok-bg);color:var(--ok)}
+.hl.lowest{background:var(--crit-bg);color:var(--crit)}
+.hl.not-live{background:var(--info-bg);color:var(--info)}
+.hl.no-sales{background:var(--warn-bg);color:var(--warn)}
+.hl.regular{background:var(--bg-2);color:var(--ink-2)}
+
+/* expanded journey */
+.journey-cell{padding:0!important;background:var(--bg-2)}
+.journey{padding:22px 26px;animation:rise .3s ease}
+.journey-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.journey-head h4{font-family:var(--display);font-size:15px;font-weight:700;color:var(--ink-0)}
+.journey-head h4 .mono{font-family:var(--mono);color:var(--clay);font-size:13px}
+.jstats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.jstat{background:var(--bg-1);border:1px solid var(--line);border-radius:var(--radius-sm);padding:11px 13px}
+.jstat .jl{font-size:10.5px;color:var(--ink-3);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.jstat .jv{font-family:var(--display);font-size:17px;font-weight:700;color:var(--ink-0);margin-top:3px;letter-spacing:-.02em}
+.jstat .jv.crit{color:var(--crit)}.jstat .jv.ok{color:var(--ok)}.jstat .jv.warn{color:var(--warn)}
+
+.flow{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding-top:8px}
+.flow::before{content:"";position:absolute;top:23px;left:9%;right:9%;height:2px;background:var(--bg-3);z-index:0}
+.flow-fill{position:absolute;top:23px;left:9%;height:2px;background:var(--ok-soft);z-index:1;transition:width .6s ease}
+.node{position:relative;z-index:2;text-align:center}
+.node-dot{
+  width:32px;height:32px;border-radius:50%;margin:0 auto 9px;
+  background:var(--bg-1);border:2px solid var(--bg-3);color:var(--ink-3);
+  display:grid;place-items:center;transition:var(--t);
+}
+.node-dot svg{width:15px;height:15px}
+.node.completed .node-dot{background:var(--ok-soft);border-color:var(--ok-soft);color:#fff}
+.node.active .node-dot{background:var(--warn-bg);border-color:var(--warn-soft);color:var(--warn);box-shadow:0 0 0 4px var(--warn-bg)}
+.node.blocked .node-dot{background:var(--bg-2);border-color:var(--ink-3);color:var(--ink-3);border-style:dashed}
+.node.rejected .node-dot{background:var(--crit-soft);border-color:var(--crit-soft);color:#fff}
+.node-title{font-size:11.5px;font-weight:700;color:var(--ink-0);line-height:1.2}
+.node-date{font-family:var(--mono);font-size:10px;color:var(--ink-3);margin-top:2px}
+.node-dur{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:600;margin-top:5px;padding:2px 7px;border-radius:5px;background:var(--bg-2);color:var(--ink-2)}
+.node-dur.delay{background:var(--warn-bg);color:var(--warn)}
+.node-dur.breach{background:var(--crit-bg);color:var(--crit)}
+.node-desc{font-size:10.5px;color:var(--ink-3);margin-top:6px;line-height:1.35;padding:0 4px}
+
+/* ============ PERFORMANCE ============ */
+.perf-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}
+.card{background:var(--bg-1);border:1px solid var(--line);border-radius:var(--radius-lg);padding:20px 22px;box-shadow:var(--shadow-sm)}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:20px}
+.card-head .ct{font-family:var(--display);font-size:17px;font-weight:700;letter-spacing:-.02em;color:var(--ink-0)}
+.card-head .cs{font-size:12.5px;color:var(--ink-2);margin-top:4px;max-width:42ch}
+.chart-wrap{width:100%}
+.svg-chart{width:100%;height:auto;display:block;overflow:visible}
+.bar-rect{transition:opacity .2s}
+.chart-labels{display:grid;gap:4px;margin-top:10px}
+.chart-label{font-family:var(--mono);font-size:11px;color:var(--ink-2);text-align:center;font-weight:500}
+.chart-legend{display:flex;gap:16px;margin-top:16px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--line)}
+.chart-legend .li{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--ink-2);font-weight:500}
+.chart-legend .sw{width:11px;height:11px;border-radius:3px}
+
+.cmp{display:flex;flex-direction:column;gap:16px}
+.cmp-row .cmp-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+.cmp-row .cn{font-size:13px;font-weight:600;color:var(--ink-0)}
+.cmp-row .cv{font-family:var(--mono);font-size:11.5px;color:var(--ink-2)}
+.cmp-track{height:9px;border-radius:99px;background:var(--bg-2);overflow:hidden}
+.cmp-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--clay-soft),var(--clay));transition:width .6s cubic-bezier(.2,.7,.3,1)}
+.cmp-fill.lead{background:linear-gradient(90deg,var(--ok-soft),var(--ok))}
+
+.perf-empty{padding:50px 20px;text-align:center;color:var(--ink-3);font-size:13px}
+
+/* responsive */
+@media(max-width:1080px){
+  .kpi-row{grid-template-columns:repeat(2,1fr)}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .perf-grid{grid-template-columns:1fr}
+  .spec-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:760px){
+  .sidebar{display:none}
+  .grid{grid-template-columns:1fr}
+  .kpi-row{grid-template-columns:1fr}
+  .detail{grid-template-columns:1fr}
+  .detail-swatch{min-height:160px}
+  .search{display:none}
+  .jstats{grid-template-columns:repeat(2,1fr)}
+  .flow{grid-template-columns:1fr;gap:18px}
+  .flow::before,.flow-fill{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 6h16M4 12h16M4 18h16"/><path d="M8 3v18M16 3v18" opacity=".55"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Fabric IQ</h1>
+        <span>Performance Console</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-label">Workflow</div>
+      <button class="nav-item active" data-screen="portfolio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Portfolio
+        <span class="step-no">01</span>
+      </button>
+      <button class="nav-item" data-screen="explorer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        Fabric Explorer
+        <span class="step-no">02</span>
+      </button>
+      <button class="nav-item" data-screen="performance">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Performance
+        <span class="step-no">03</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="user">
+        <div class="user-avatar">MC</div>
+        <div class="user-info">
+          <div class="un">Merchandiser Console</div>
+          <div class="ur">Planning &amp; Sourcing</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-titles">
+        <div class="topbar-eyebrow" id="tb-eyebrow">Step 01</div>
+        <h2 id="tb-title">Portfolio</h2>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="search" placeholder="Search fabric, designer, category…" autocomplete="off">
+      </div>
+      <div class="bell-wrap">
+        <button class="bell" id="bell-btn" title="Attention flags">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span class="bell-badge" id="bell-badge">0</span>
+        </button>
+        <div class="bell-panel" id="bell-panel">
+          <div class="bell-head">
+            <h4>Attention Flags</h4>
+            <span class="chip crit" id="bell-count">0</span>
+          </div>
+          <div class="bell-list" id="bell-list"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: PORTFOLIO -->
+    <section class="view active" id="view-portfolio">
+      <div class="page-head">
+        <div>
+          <div class="pt">Fabric Portfolio</div>
+          <div class="ps">Every approved print across merchandising, with live sourcing health and commercial performance. Click any card to explore its products.</div>
+        </div>
+        <div class="chips" id="portfolio-chips"></div>
+      </div>
+
+      <div class="kpi-row" id="kpi-row"></div>
+
+      <div class="panel">
+        <div class="panel-row">
+          <div class="field">
+            <label for="f-status">Approval status</label>
+            <select class="select" id="f-status">
+              <option value="all">All statuses</option>
+              <option value="Approved">Approved</option>
+              <option value="Pending">Pending</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-perf">Performance</label>
+            <select class="select" id="f-perf">
+              <option value="all">All performance</option>
+              <option value="high">High performing (ROS ≥ 4.0)</option>
+              <option value="low">Low performing (ROS &lt; 1.0)</option>
+              <option value="none">No commercial sales</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-stock">Inventory</label>
+            <select class="select" id="f-stock">
+              <option value="all">All inventory</option>
+              <option value="Healthy">Healthy stock</option>
+              <option value="Low Stock">Low stock</option>
+              <option value="Out of Stock">Out of stock</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-sort">Sort by</label>
+            <select class="select" id="f-sort">
+              <option value="revenue">Revenue generated</option>
+              <option value="ros">Rate of sale</option>
+              <option value="unitsSold">Units sold</option>
+              <option value="stock">Stock available</option>
+              <option value="approvalDate">Approval date</option>
+            </select>
+          </div>
+          <button class="btn btn-ghost" id="btn-reset">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <div class="result-bar">
+        <div class="rc" id="result-count"></div>
+      </div>
+
+      <div class="grid" id="fabric-grid"></div>
+    </section>
+
+    <!-- SCREEN 2: EXPLORER -->
+    <section class="view" id="view-explorer">
+      <div class="page-head">
+        <div>
+          <div class="pt">Fabric Explorer</div>
+          <div class="ps">Trace every product built on a fabric — from sample to first sale — and find exactly where each one stands in the production journey.</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <label for="explorer-select">Viewing fabric</label>
+        <select class="select" id="explorer-select"></select>
+        <button class="btn btn-clay" id="btn-to-perf">
+          Analyze performance
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+
+      <div class="detail" id="detail-card"></div>
+
+      <div class="section-head">
+        <h3>Products on this fabric</h3>
+        <span class="hint" id="explorer-hint">Click a row to open its production journey</span>
+      </div>
+      <div class="table-card">
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:48px"></th>
+                <th>SKU</th>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Revenue</th>
+                <th>Units</th>
+                <th>Conv.</th>
+                <th>Signal</th>
+              </tr>
+            </thead>
+            <tbody id="explorer-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: PERFORMANCE -->
+    <section class="view" id="view-performance">
+      <div class="page-head">
+        <div>
+          <div class="pt">Performance Analysis</div>
+          <div class="ps">Compare commercial contribution by product and silhouette to see what's actually driving revenue for a fabric.</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <label for="perf-select">Analysis scope</label>
+        <select class="select" id="perf-select"></select>
+      </div>
+
+      <div class="perf-grid">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="ct">Revenue by product</div>
+              <div class="cs">Commercial contribution of each product built on the selected scope.</div>
+            </div>
+            <span class="chip ink" id="perf-scope-chip"></span>
+          </div>
+          <div class="chart-wrap">
+            <div id="chart-area"></div>
+            <div class="chart-labels" id="chart-labels"></div>
+          </div>
+          <div class="chart-legend">
+            <div class="li"><span class="sw" style="background:var(--ok-soft)"></span>Top performer</div>
+            <div class="li"><span class="sw" style="background:var(--crit-soft)"></span>Lowest performer</div>
+            <div class="li"><span class="sw" style="background:var(--clay-soft)"></span>Standard</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="ct">By silhouette</div>
+              <div class="cs">Which shapes convert this fabric into revenue.</div>
+            </div>
+          </div>
+          <div class="cmp" id="cmp-area"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* =========================================================
+   DATA  (cleaned — only fields the UI actually renders)
+========================================================= */
+const FABRICS=[
+  {code:"FP-2024-001",name:"Floral Bloom Print",status:"Approved",approvalDate:"12 Mar 2026",category:"Dresses",designer:"Aanya Sharma",
+   util:{sampling:14,superimpose:6,live:12,draft:0},
+   perf:{revenue:840000,unitsSold:312,ros:5.2},
+   inventory:{stock:120,status:"Healthy"},
+   tatStatus:"On track",
+   flags:["High Performing Fabric"]},
+  {code:"FP-2024-089",name:"Abstract Butterfly",status:"Approved",approvalDate:"02 Apr 2026",category:"Co-ords",designer:"Rohan Mehta",
+   util:{sampling:8,superimpose:2,live:0,draft:8},
+   perf:{revenue:0,unitsSold:0,ros:0},
+   inventory:{stock:0,status:"Out of Stock"},
+   tatStatus:"Overdue +12d",
+   flags:["Approved Fabric With No Live Products","Products Pending Upload","Delayed Product Journey","Inventory Unavailable"]},
+  {code:"FP-2024-044",name:"Geometric Tile",status:"Approved",approvalDate:"28 Feb 2026",category:"Outerwear",designer:"Kabir Das",
+   util:{sampling:11,superimpose:4,live:9,draft:0},
+   perf:{revenue:680000,unitsSold:204,ros:3.4},
+   inventory:{stock:25,status:"Low Stock"},
+   tatStatus:"On track",
+   flags:["Low Stock Indicator"]},
+  {code:"FP-2024-102",name:"Ombre Sunset",status:"Approved",approvalDate:"08 Apr 2026",category:"Skirts",designer:"Meera Iyer",
+   util:{sampling:7,superimpose:1,live:0,draft:7},
+   perf:{revenue:0,unitsSold:0,ros:0},
+   inventory:{stock:350,status:"Healthy"},
+   tatStatus:"Overdue +5d",
+   flags:["Approved Fabric With No Live Products","Products Pending Upload","Delayed Product Journey"]},
+  {code:"FP-2024-131",name:"Tropical Leaf Print",status:"Pending",approvalDate:"18 May 2026",category:"Tops",designer:"Priya Nair",
+   util:{sampling:0,superimpose:0,live:0,draft:0},
+   perf:{revenue:0,unitsSold:0,ros:0},
+   inventory:{stock:0,status:"Out of Stock"},
+   tatStatus:"Awaiting approval",
+   flags:["Awaiting Approval"]},
+  {code:"FP-2024-119",name:"Neon Clash Print",status:"Rejected",approvalDate:"14 May 2026",category:"Misc",designer:"Divya Pillai",
+   util:{sampling:0,superimpose:0,live:2,draft:0},
+   perf:{revenue:12000,unitsSold:8,ros:0.4},
+   inventory:{stock:3,status:"Low Stock"},
+   tatStatus:"Rejected",
+   flags:["Low Performing Fabric","Live Products With No Sales"]}
+];
+
+const PRODUCTS=[
+  {sku:"LBOX-FLR-001",name:"Bloom Tiered Maxi Dress",fabricCode:"FP-2024-001",category:"Dresses",silhouette:"Maxi Dress",status:"Live",revenue:450000,unitsSold:160,conversionRate:6.8,highlight:"Top Performer"},
+  {sku:"LBOX-FLR-002",name:"Petal A-Line Midi Dress",fabricCode:"FP-2024-001",category:"Dresses",silhouette:"A-Line Midi",status:"Live",revenue:290000,unitsSold:110,conversionRate:5.9,highlight:"Top Performer"},
+  {sku:"LBOX-FLR-003",name:"Floral Puff Sleeve Top",fabricCode:"FP-2024-001",category:"Tops",silhouette:"Puff Sleeve Top",status:"Live",revenue:100000,unitsSold:42,conversionRate:4.2,highlight:"Regular"},
+  {sku:"LBOX-FLR-004",name:"Blossom Wrap Dress",fabricCode:"FP-2024-001",category:"Dresses",silhouette:"Wrap Dress",status:"Draft",revenue:0,unitsSold:0,conversionRate:0,highlight:"Not Yet Live"},
+  {sku:"LBOX-BUT-001",name:"Monarch Kimono Co-ord",fabricCode:"FP-2024-089",category:"Co-ords",silhouette:"Kimono Set",status:"Draft",revenue:0,unitsSold:0,conversionRate:0,highlight:"Not Yet Live"},
+  {sku:"LBOX-BUT-002",name:"Chrysalis Wide-Leg Pants Set",fabricCode:"FP-2024-089",category:"Co-ords",silhouette:"Wide-Leg Set",status:"Draft",revenue:0,unitsSold:0,conversionRate:0,highlight:"Not Yet Live"},
+  {sku:"LBOX-GEO-001",name:"Retro Tile Shacket",fabricCode:"FP-2024-044",category:"Outerwear",silhouette:"Retro Shacket",status:"Live",revenue:380000,unitsSold:114,conversionRate:4.6,highlight:"Top Performer"},
+  {sku:"LBOX-GEO-002",name:"Geo Double-Breasted Trench",fabricCode:"FP-2024-044",category:"Outerwear",silhouette:"Trench Coat",status:"Live",revenue:210000,unitsSold:60,conversionRate:3.8,highlight:"Regular"},
+  {sku:"LBOX-GEO-003",name:"Tessellate Utility Jacket",fabricCode:"FP-2024-044",category:"Outerwear",silhouette:"Utility Jacket",status:"Live",revenue:90000,unitsSold:30,conversionRate:2.9,highlight:"Lowest Performer"},
+  {sku:"LBOX-GEO-004",name:"Retro Tile Blazer",fabricCode:"FP-2024-044",category:"Outerwear",silhouette:"Blazer",status:"Draft",revenue:0,unitsSold:0,conversionRate:0,highlight:"Not Yet Live"},
+  {sku:"LBOX-SUN-001",name:"Sunset Satin Slip Skirt",fabricCode:"FP-2024-102",category:"Skirts",silhouette:"Slip Skirt",status:"Draft",revenue:0,unitsSold:0,conversionRate:0,highlight:"Not Yet Live"},
+  {sku:"LBOX-SUN-002",name:"Ombre Pleated Sunray Skirt",fabricCode:"FP-2024-102",category:"Skirts",silhouette:"Pleated Skirt",status:"Draft",revenue:0,unitsSold:0,conversionRate:0,highlight:"Not Yet Live"},
+  {sku:"LBOX-NEO-001",name:"Neon Clash Bucket Hat",fabricCode:"FP-2024-119",category:"Misc",silhouette:"Bucket Hat",status:"Live",revenue:12000,unitsSold:8,conversionRate:0.8,highlight:"Lowest Performer"},
+  {sku:"LBOX-NEO-002",name:"Cyber Splash Cropped Tee",fabricCode:"FP-2024-119",category:"Tops",silhouette:"Crop Top",status:"Live",revenue:0,unitsSold:0,conversionRate:0,highlight:"No Sales"}
+];
+
+const MILESTONES={
+  "FP-2024-001":[
+    {name:"Fabric Approval",date:"12 Mar 2026",duration:"Start",desc:"Approved by Aanya Sharma",status:"completed"},
+    {name:"Sample Creation",date:"16 Mar 2026",duration:"4 days",desc:"Patterns & fittings approved",status:"completed"},
+    {name:"Product Upload",date:"22 Mar 2026",duration:"6 days",desc:"Catalog drafts loaded",status:"completed"},
+    {name:"Product Live",date:"25 Mar 2026",duration:"3 days",desc:"Pushed live on storefront",status:"completed"},
+    {name:"First Sale",date:"27 Mar 2026",duration:"2 days",desc:"First conversion landed",status:"completed"}],
+  "FP-2024-089":[
+    {name:"Fabric Approval",date:"02 Apr 2026",duration:"Start",desc:"Approved by Rohan Mehta",status:"completed"},
+    {name:"Sample Creation",date:"20 Apr 2026",duration:"18 days",desc:"Delayed by dye issues",status:"completed",alert:"SLA Delay"},
+    {name:"Product Upload",date:"04 May 2026",duration:"14 days",desc:"Pending final imagery assets",status:"active",alert:"TAT Breach"},
+    {name:"Product Live",date:"—",duration:"—",desc:"Blocked in upload queue",status:"blocked"},
+    {name:"First Sale",date:"—",duration:"—",desc:"Not reached",status:"blocked"}],
+  "FP-2024-044":[
+    {name:"Fabric Approval",date:"28 Feb 2026",duration:"Start",desc:"Approved by Kabir Das",status:"completed"},
+    {name:"Sample Creation",date:"05 Mar 2026",duration:"5 days",desc:"Swatches & fitting approved",status:"completed"},
+    {name:"Product Upload",date:"10 Mar 2026",duration:"5 days",desc:"Products uploaded",status:"completed"},
+    {name:"Product Live",date:"14 Mar 2026",duration:"4 days",desc:"Live for pre-ordering",status:"completed"},
+    {name:"First Sale",date:"17 Mar 2026",duration:"3 days",desc:"First checkout success",status:"completed"}],
+  "FP-2024-102":[
+    {name:"Fabric Approval",date:"08 Apr 2026",duration:"Start",desc:"Approved by Meera Iyer",status:"completed"},
+    {name:"Sample Creation",date:"20 Apr 2026",duration:"12 days",desc:"Slight sourcing delays",status:"completed",alert:"SLA Delay"},
+    {name:"Product Upload",date:"03 May 2026",duration:"13 days",desc:"Drafts pending approval",status:"active",alert:"SLA Delay"},
+    {name:"Product Live",date:"—",duration:"—",desc:"Unpublished",status:"blocked"},
+    {name:"First Sale",date:"—",duration:"—",desc:"Not reached",status:"blocked"}],
+  "FP-2024-131":[
+    {name:"Fabric Approval",date:"In review",duration:"—",desc:"Under review (Priya Nair)",status:"active"},
+    {name:"Sample Creation",date:"—",duration:"—",desc:"Not started",status:"blocked"},
+    {name:"Product Upload",date:"—",duration:"—",desc:"Not started",status:"blocked"},
+    {name:"Product Live",date:"—",duration:"—",desc:"Not started",status:"blocked"},
+    {name:"First Sale",date:"—",duration:"—",desc:"Not started",status:"blocked"}],
+  "FP-2024-119":[
+    {name:"Fabric Approval",date:"14 May 2026",duration:"Start",desc:"Rejected by QA board",status:"rejected"},
+    {name:"Sample Creation",date:"16 May 2026",duration:"2 days",desc:"Pre-existing samples only",status:"completed"},
+    {name:"Product Upload",date:"19 May 2026",duration:"3 days",desc:"Cleared to liquidate pre-stock",status:"completed"},
+    {name:"Product Live",date:"22 May 2026",duration:"3 days",desc:"Live for liquidation",status:"completed"},
+    {name:"First Sale",date:"03 Jun 2026",duration:"12 days",desc:"Delayed liquidation sale",status:"completed"}]
+};
+
+/* per-fabric textile swatch (CSS) — replaces broken image refs */
+const SWATCH={
+  "FP-2024-001":"radial-gradient(circle at 30% 25%,#f7b8cf 0 9px,transparent 10px),radial-gradient(circle at 70% 65%,#f59bbf 0 7px,transparent 8px),linear-gradient(135deg,#fbe3ec,#f4a9c6)",
+  "FP-2024-089":"repeating-linear-gradient(45deg,#b8a7e8 0 10px,#9d86e0 10px 20px),linear-gradient(135deg,#cdbef0,#8a6fd8)",
+  "FP-2024-044":"repeating-linear-gradient(0deg,#e6b870 0 14px,#d99f4a 14px 28px),repeating-linear-gradient(90deg,rgba(43,107,107,.5) 0 14px,transparent 14px 28px)",
+  "FP-2024-102":"linear-gradient(135deg,#ffd07a,#ff9a6b 45%,#f56a8f 80%,#c14fa0)",
+  "FP-2024-131":"radial-gradient(ellipse at 35% 40%,#6db86a 0 18px,transparent 19px),radial-gradient(ellipse at 75% 70%,#4f9c54 0 14px,transparent 15px),linear-gradient(135deg,#cfe9c7,#7bb56f)",
+  "FP-2024-119":"repeating-linear-gradient(60deg,#ff5fa2 0 12px,#ffe14d 12px 24px,#3ad6ff 24px 36px)"
+};
+
+/* =========================================================
+   STATE + HELPERS
+========================================================= */
+const state={screen:"portfolio",q:"",status:"all",perf:"all",stock:"all",sort:"revenue",selected:"FP-2024-001"};
+const $=s=>document.querySelector(s);
+const $$=s=>document.querySelectorAll(s);
+const inr=v=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(v);
+const inrShort=v=>v>=100000?'₹'+(v/100000).toFixed(v%100000?1:0)+'L':v>=1000?'₹'+(v/1000).toFixed(0)+'K':'₹'+v;
+const fabricBy=c=>FABRICS.find(f=>f.code===c);
+const productsFor=c=>PRODUCTS.filter(p=>p.fabricCode===c);
+const isCritical=f=>f.flags.some(x=>/Unavailable|Delayed|No Live Products|No Sales|Low Performing/.test(x))||/Overdue/.test(f.tatStatus);
+
+const ICONS={
+  "Fabric Approval":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+  "Sample Creation":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  "Product Upload":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+  "Product Live":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+  "First Sale":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>'
+};
+
+/* =========================================================
+   NAVIGATION
+========================================================= */
+const TITLES={portfolio:{n:"01",t:"Portfolio"},explorer:{n:"02",t:"Fabric Explorer"},performance:{n:"03",t:"Performance Analysis"}};
+function go(screen){
+  state.screen=screen;
+  $$('.nav-item').forEach(i=>i.classList.toggle('active',i.dataset.screen===screen));
+  $$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+screen));
+  $('#tb-eyebrow').textContent='Step '+TITLES[screen].n;
+  $('#tb-title').textContent=TITLES[screen].t;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* =========================================================
+   SCREEN 1 — PORTFOLIO
+========================================================= */
+function renderChips(){
+  const live=FABRICS.filter(f=>f.util.live>0).length;
+  const attn=FABRICS.filter(isCritical).length;
+  $('#portfolio-chips').innerHTML=
+    `<span class="chip ink"><span class="dot" style="background:var(--ink-3)"></span>${FABRICS.length} fabrics</span>`+
+    `<span class="chip ok"><span class="dot" style="background:var(--ok)"></span>${live} with live products</span>`+
+    (attn?`<span class="chip crit"><span class="dot" style="background:var(--crit)"></span>${attn} need attention</span>`:'');
+}
+
+function renderKPIs(){
+  const totalRev=FABRICS.reduce((s,f)=>s+f.perf.revenue,0);
+  const active=FABRICS.filter(f=>f.perf.ros>0);
+  const avgRos=active.length?(active.reduce((s,f)=>s+f.perf.ros,0)/active.length).toFixed(1):"0.0";
+  const outCt=FABRICS.filter(f=>f.inventory.status==="Out of Stock").length;
+  const lowCt=FABRICS.filter(f=>f.inventory.status==="Low Stock").length;
+  const overdue=FABRICS.filter(f=>/Overdue/.test(f.tatStatus)).length;
+  const attn=FABRICS.filter(isCritical).length;
+
+  const cards=[
+    {label:"Portfolio Revenue",val:inrShort(totalRev),sub:`across <b>${FABRICS.length}</b> fabrics · <b>${active.length}</b> earning`,
+     bar:"var(--ok-soft)",icbg:"var(--ok-bg)",icfg:"var(--ok)",cta:"View top earners",act:()=>{setFilter('perf','high')},
+     ic:'<path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'},
+    {label:"Avg Rate of Sale",val:avgRos,sub:`<b>${active.length}</b> fabrics generating sales`,
+     bar:"var(--info-soft)",icbg:"var(--info-bg)",icfg:"var(--info)",cta:null,act:null,
+     ic:'<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>'},
+    {label:"Stock Alerts",val:String(outCt+lowCt),sub:`<b>${outCt}</b> out · <b>${lowCt}</b> low`,
+     bar:"var(--warn-soft)",icbg:"var(--warn-bg)",icfg:"var(--warn)",cta:"Filter low stock",act:()=>{setFilter('stock','Low Stock')},
+     ic:'<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>'},
+    {label:"Need Attention",val:String(attn),sub:`<b>${overdue}</b> overdue on TAT`,
+     bar:"var(--crit-soft)",icbg:"var(--crit-bg)",icfg:"var(--crit)",cta:"Open flags",act:()=>$('#bell-btn').click(),
+     ic:'<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>'}
+  ];
+
+  $('#kpi-row').innerHTML=cards.map((c,i)=>`
+    <div class="kpi" ${c.act?`data-action="${i}"`:''} style="--accent-bar:${c.bar}">
+      <div class="kpi-top">
+        <span class="kpi-label">${c.label}</span>
+        <span class="kpi-ic" style="background:${c.icbg};color:${c.icfg}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${c.ic}</svg>
+        </span>
+      </div>
+      <div class="kpi-val">${c.val}</div>
+      <div class="kpi-sub">${c.sub}</div>
+      ${c.cta?`<div class="kpi-cta">${c.cta}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>`:''}
+    </div>`).join('');
+
+  $$('#kpi-row .kpi[data-action]').forEach(el=>{
+    el.addEventListener('click',()=>cards[+el.dataset.action].act());
+  });
+}
+
+function setFilter(key,val){
+  state[key]=val;
+  if(key==='perf')$('#f-perf').value=val;
+  if(key==='stock')$('#f-stock').value=val;
+  if(key==='status')$('#f-status').value=val;
+  renderGrid();
+  $('#fabric-grid').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function filteredFabrics(){
+  let list=[...FABRICS];
+  if(state.q){const q=state.q;list=list.filter(f=>(f.code+f.name+f.designer+f.category).toLowerCase().includes(q));}
+  if(state.status!=='all')list=list.filter(f=>f.status===state.status);
+  if(state.perf!=='all'){
+    if(state.perf==='high')list=list.filter(f=>f.perf.ros>=4);
+    if(state.perf==='low')list=list.filter(f=>f.perf.ros<1&&f.perf.revenue>0);
+    if(state.perf==='none')list=list.filter(f=>f.perf.revenue===0);
+  }
+  if(state.stock!=='all')list=list.filter(f=>f.inventory.status===state.stock);
+  list.sort((a,b)=>{
+    switch(state.sort){
+      case'ros':return b.perf.ros-a.perf.ros;
+      case'unitsSold':return b.perf.unitsSold-a.perf.unitsSold;
+      case'stock':return b.inventory.stock-a.inventory.stock;
+      case'approvalDate':return new Date(b.approvalDate)-new Date(a.approvalDate);
+      default:return b.perf.revenue-a.perf.revenue;
+    }
+  });
+  return list;
+}
+
+function flagClass(flag){
+  if(/Unavailable|No Live Products|Delayed|No Sales/.test(flag))return'crit';
+  if(/Pending|Low Performing|Low Stock|Awaiting/.test(flag))return'warn';
+  if(/High Performing/.test(flag))return'ok';
+  return'info';
+}
+
+function renderGrid(){
+  const list=filteredFabrics();
+  const total=FABRICS.length;
+  $('#result-count').innerHTML=`Showing <b>${list.length}</b> of ${total} fabrics`;
+
+  if(!list.length){
+    $('#fabric-grid').innerHTML=`<div class="empty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+      <h3>No fabrics match</h3><p>Try relaxing your filters or clearing the search.</p></div>`;
+    return;
+  }
+
+  $('#fabric-grid').innerHTML=list.map(f=>{
+    const tot=f.util.sampling+f.util.superimpose+f.util.live+f.util.draft;
+    const m=Math.max(1,tot);
+    const w=n=>(n/m*100).toFixed(1)+'%';
+    const stockCls=f.inventory.status==='Out of Stock'?'out':f.inventory.status==='Low Stock'?'low':'healthy';
+    const alert=isCritical(f);
+    return `<div class="fcard" data-code="${f.code}">
+      <div class="fcard-swatch" style="background:${SWATCH[f.code]||'var(--bg-2)'}">
+        <div class="ovl"></div>
+        <span class="badge ${f.status.toLowerCase()}">${f.status}</span>
+        ${alert?`<div class="attn-dot" title="Needs attention"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="8" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>`:''}
+      </div>
+      <div class="fcard-body">
+        <div class="fcard-head">
+          <span class="fcode">${f.code}</span><span class="fdate">${f.approvalDate}</span>
+          <div class="fname">${f.name}</div>
+        </div>
+        <div class="fmeta"><span>${f.category}</span><span>by <b>${f.designer}</b></span></div>
+
+        <div class="util">
+          <div class="util-top"><span class="ut">Utilisation pipeline</span><span class="un">${tot} products</span></div>
+          <div class="util-bar">
+            ${f.util.live?`<i class="s-live" style="width:${w(f.util.live)}"></i>`:''}
+            ${f.util.sampling?`<i class="s-smpl" style="width:${w(f.util.sampling)}"></i>`:''}
+            ${f.util.superimpose?`<i class="s-spr" style="width:${w(f.util.superimpose)}"></i>`:''}
+            ${f.util.draft?`<i class="s-drft" style="width:${w(f.util.draft)}"></i>`:''}
+          </div>
+          <div class="util-legend">
+            <span class="li"><span class="sw" style="background:var(--ok-soft)"></span>Live <b>${f.util.live}</b></span>
+            <span class="li"><span class="sw" style="background:var(--info-soft)"></span>Sample <b>${f.util.sampling}</b></span>
+            <span class="li"><span class="sw" style="background:var(--clay-soft)"></span>Super <b>${f.util.superimpose}</b></span>
+            <span class="li"><span class="sw" style="background:var(--bg-3);border:1px dashed var(--ink-3)"></span>Draft <b>${f.util.draft}</b></span>
+          </div>
+        </div>
+
+        <div class="fstats">
+          <div class="fstat"><div class="fl">Revenue</div><div class="fv">${inrShort(f.perf.revenue)}</div></div>
+          <div class="fstat"><div class="fl">Units</div><div class="fv">${f.perf.unitsSold}</div></div>
+          <div class="fstat"><div class="fl">ROS</div><div class="fv">${f.perf.ros.toFixed(1)}</div></div>
+        </div>
+
+        <div class="stock-line">
+          <span class="sl">Sourcing stock</span>
+          <span class="stock-tag ${stockCls}">${f.inventory.stock}m · ${f.inventory.status}</span>
+        </div>
+
+        <div class="flags">${f.flags.map(fl=>`<span class="flag ${flagClass(fl)}">${fl}</span>`).join('')}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  $$('#fabric-grid .fcard').forEach(c=>c.addEventListener('click',()=>openExplorer(c.dataset.code)));
+}
+
+/* =========================================================
+   SCREEN 2 — EXPLORER
+========================================================= */
+function openExplorer(code){
+  state.selected=code;
+  $('#explorer-select').value=code;
+  $('#perf-select').value=code;
+  renderExplorer();
+  renderPerformance();
+  go('explorer');
+}
+
+function renderExplorer(){
+  const f=fabricBy(state.selected);
+  if(!f)return;
+  const stockCls=f.inventory.status==='Out of Stock'?'out':f.inventory.status==='Low Stock'?'low':'healthy';
+  const tatCrit=/Overdue|Rejected/.test(f.tatStatus);
+
+  $('#detail-card').innerHTML=`
+    <div class="detail-swatch" style="background:${SWATCH[f.code]||'var(--bg-2)'}">
+      <div class="ovl"></div>
+      <span class="badge ${f.status.toLowerCase()}">${f.status}</span>
+    </div>
+    <div class="detail-info">
+      <div class="detail-meta">
+        <span class="detail-code">${f.code}</span>
+        <span class="chip ${tatCrit?'crit':'ok'}"><span class="dot" style="background:currentColor"></span>TAT: ${f.tatStatus}</span>
+      </div>
+      <div class="detail-title">${f.name}</div>
+      <div class="spec-grid">
+        <div class="spec"><div class="sl">Designer</div><div class="sv">${f.designer}</div></div>
+        <div class="spec"><div class="sl">Category</div><div class="sv">${f.category}</div></div>
+        <div class="spec"><div class="sl">Revenue</div><div class="sv"><span class="mono">${inr(f.perf.revenue)}</span></div></div>
+        <div class="spec"><div class="sl">Units · ROS</div><div class="sv"><span class="mono">${f.perf.unitsSold} · ${f.perf.ros.toFixed(1)}</span></div></div>
+        <div class="spec"><div class="sl">Warehouse stock</div><div class="sv"><span class="stock-tag ${stockCls}">${f.inventory.stock}m</span></div></div>
+        <div class="spec"><div class="sl">Approved on</div><div class="sv"><span class="mono">${f.approvalDate}</span></div></div>
+      </div>
+    </div>`;
+
+  const prods=productsFor(f.code);
+  $('#explorer-hint').textContent=prods.length?`${prods.length} products · click a row to open its journey`:'No products yet';
+
+  if(!prods.length){
+    $('#explorer-tbody').innerHTML=`<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--ink-3)">No products built on this fabric yet.</td></tr>`;
+    return;
+  }
+
+  $('#explorer-tbody').innerHTML=prods.map(p=>{
+    const hl=p.highlight.toLowerCase().replace(/\s+/g,'-').replace('not-yet-live','not-live');
+    return `<tr class="row-main" data-sku="${p.sku}">
+      <td><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span></td>
+      <td class="cell-sku">${p.sku}</td>
+      <td class="cell-name">${p.name}</td>
+      <td>${p.category}<div style="font-size:11px;color:var(--ink-3)">${p.silhouette}</div></td>
+      <td><span class="pstatus ${p.status.toLowerCase()}">${p.status}</span></td>
+      <td class="cell-rev">${p.revenue?inr(p.revenue):'—'}</td>
+      <td>${p.unitsSold||'—'}</td>
+      <td>${p.conversionRate?p.conversionRate+'%':'—'}</td>
+      <td><span class="hl ${hl}">${p.highlight}</span></td>
+    </tr>`;
+  }).join('');
+
+  $$('#explorer-tbody .row-main').forEach(r=>r.addEventListener('click',()=>toggleJourney(r)));
+}
+
+function toggleJourney(row){
+  const open=row.classList.contains('open');
+  $$('#explorer-tbody .row-main.open').forEach(r=>{
+    r.classList.remove('open');
+    const nx=r.nextElementSibling;
+    if(nx&&nx.classList.contains('journey-row'))nx.remove();
+  });
+  if(open)return;
+  row.classList.add('open');
+
+  const f=fabricBy(state.selected);
+  const nodes=MILESTONES[f.code]||[];
+  const done=nodes.filter(n=>n.status==='completed').length;
+  const fill=nodes.length>1?Math.max(0,(done-0.5))/(nodes.length-1)*82:0;
+  const leadDays=nodes.reduce((s,n)=>{const d=parseInt(n.duration);return s+(isNaN(d)?0:d);},0);
+  const breached=nodes.some(n=>n.alert==='TAT Breach');
+  const delayed=nodes.some(n=>n.alert);
+  const tatv=breached?'Breached':delayed?'At risk':'On track';
+  const tatc=breached?'crit':delayed?'warn':'ok';
+  const bn=nodes.find(n=>n.status==='active'||n.status==='blocked');
+  const bottleneck=f.tatStatus.includes('On track')||f.tatStatus==='Rejected'?'None':(bn?bn.name:'None');
+
+  const html=`<tr class="journey-row"><td class="journey-cell" colspan="9"><div class="journey">
+    <div class="journey-head">
+      <h4>Production journey · <span class="mono">${f.code}</span></h4>
+      <span class="chip ${tatc}"><span class="dot" style="background:currentColor"></span>${tatv}</span>
+    </div>
+    <div class="jstats">
+      <div class="jstat"><div class="jl">Lead time</div><div class="jv">${leadDays} days</div></div>
+      <div class="jstat"><div class="jl">SLA target</div><div class="jv">20 days</div></div>
+      <div class="jstat"><div class="jl">TAT status</div><div class="jv ${tatc}">${f.tatStatus}</div></div>
+      <div class="jstat"><div class="jl">Bottleneck</div><div class="jv ${bottleneck==='None'?'ok':'crit'}" style="font-size:14px">${bottleneck}</div></div>
+    </div>
+    <div class="flow">
+      <div class="flow-fill" style="width:${fill}%"></div>
+      ${nodes.map(n=>{
+        const dc=n.alert==='TAT Breach'?'breach':n.alert?'delay':'';
+        return `<div class="node ${n.status}">
+          <div class="node-dot">${ICONS[n.name]||''}</div>
+          <div class="node-title">${n.name}</div>
+          <div class="node-date">${n.date}</div>
+          <div class="node-dur ${dc}">${n.duration}</div>
+          <div class="node-desc">${n.desc}</div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div></td></tr>`;
+  row.insertAdjacentHTML('afterend',html);
+}
+
+/* =========================================================
+   SCREEN 3 — PERFORMANCE
+========================================================= */
+function renderPerformance(){
+  const scope=$('#perf-select').value;
+  const prods=scope==='all'?PRODUCTS:productsFor(scope);
+  const earning=prods.filter(p=>p.revenue>0);
+
+  $('#perf-scope-chip').textContent=scope==='all'?`${PRODUCTS.length} products`:`${prods.length} products`;
+
+  if(!earning.length){
+    $('#chart-area').innerHTML=`<div class="perf-empty">No commercial revenue yet for this scope.<br>Products here are still in sampling or draft.</div>`;
+    $('#chart-labels').innerHTML='';
+    $('#cmp-area').innerHTML=`<div class="perf-empty">No silhouette data to compare.</div>`;
+    return;
+  }
+
+  // ---- Bar chart ----
+  const data=[...earning].sort((a,b)=>b.revenue-a.revenue);
+  const W=520,H=260,pad=18,base=H-30,top=14;
+  const maxRev=Math.max(...data.map(p=>p.revenue));
+  const slot=(W-pad*2)/data.length;
+  const bw=Math.min(46,slot-14);
+  const colorOf=p=>p.highlight==='Top Performer'?'var(--ok-soft)':p.highlight==='Lowest Performer'?'var(--crit-soft)':'var(--clay-soft)';
+
+  let bars='',grid='';
+  [0,.25,.5,.75,1].forEach(t=>{const y=top+(base-top)*t;grid+=`<line x1="${pad}" y1="${y}" x2="${W-pad}" y2="${y}" stroke="var(--line)" stroke-width="1"/>`;});
+  data.forEach((p,i)=>{
+    const h=Math.max(4,(p.revenue/maxRev)*(base-top));
+    const x=pad+i*slot+(slot-bw)/2;const y=base-h;
+    bars+=`<g class="bar-rect"><rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="5" fill="${colorOf(p)}"><title>${p.name}\n${inr(p.revenue)} · ${p.unitsSold} units</title></rect>`;
+    bars+=`<text x="${x+bw/2}" y="${y-7}" text-anchor="middle" font-family="Spline Sans Mono" font-size="10.5" font-weight="600" fill="var(--ink-2)">${inrShort(p.revenue)}</text></g>`;
+  });
+
+  $('#chart-area').innerHTML=`<svg class="svg-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${grid}<line x1="${pad}" y1="${base}" x2="${W-pad}" y2="${base}" stroke="var(--line-h)" stroke-width="1.5"/>${bars}</svg>`;
+  $('#chart-labels').style.gridTemplateColumns=`repeat(${data.length},1fr)`;
+  $('#chart-labels').innerHTML=data.map(p=>`<span class="chart-label" title="${p.name}">${p.sku.replace('LBOX-','')}</span>`).join('');
+
+  // ---- Silhouette comparison ----
+  const map={};
+  earning.forEach(p=>{(map[p.silhouette]=map[p.silhouette]||{rev:0,u:0}),map[p.silhouette].rev+=p.revenue,map[p.silhouette].u+=p.unitsSold;});
+  const sils=Object.entries(map).map(([n,v])=>({n,rev:v.rev,u:v.u})).sort((a,b)=>b.rev-a.rev);
+  const maxS=Math.max(...sils.map(s=>s.rev));
+  $('#cmp-area').innerHTML=sils.map((s,i)=>`
+    <div class="cmp-row">
+      <div class="cmp-top"><span class="cn">${s.n}</span><span class="cv">${inrShort(s.rev)} · ${s.u}u</span></div>
+      <div class="cmp-track"><div class="cmp-fill ${i===0?'lead':''}" style="width:${(s.rev/maxS*100).toFixed(1)}%"></div></div>
+    </div>`).join('');
+}
+
+/* =========================================================
+   ATTENTION CENTER
+========================================================= */
+function renderAlerts(){
+  const items=[];
+  FABRICS.forEach(f=>f.flags.forEach(flag=>{
+    let tone='warn',tag='Attention';
+    if(/Unavailable|No Live Products|No Sales|Delayed|Low Performing/.test(flag)){tone='crit';tag='Critical';}
+    else if(/High Performing/.test(flag)){tone='ok';tag='Opportunity';}
+    items.push({code:f.code,name:f.name,flag,tone,tag});
+  }));
+  $('#bell-badge').textContent=items.length;
+  $('#bell-count').textContent=items.length+' active';
+
+  $('#bell-list').innerHTML=items.length?items.map(it=>{
+    const bg=it.tone==='crit'?'var(--crit-bg)':it.tone==='ok'?'var(--ok-bg)':'var(--warn-bg)';
+    const fg=it.tone==='crit'?'var(--crit)':it.tone==='ok'?'var(--ok)':'var(--warn)';
+    return `<button class="alert" data-code="${it.code}">
+      <span class="alert-icon" style="background:${bg};color:${fg}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </span>
+      <span class="alert-body">
+        <span class="alert-tag" style="color:${fg}">${it.tag}</span>
+        <span class="alert-title">${it.flag}</span>
+        <span class="alert-sub">${it.code} · ${it.name}</span>
+      </span>
+    </button>`;
+  }).join(''):`<div class="perf-empty">All clear — no active flags.</div>`;
+
+  $$('#bell-list .alert').forEach(a=>a.addEventListener('click',()=>{
+    $('#bell-panel').classList.remove('show');
+    openExplorer(a.dataset.code);
+  }));
+}
+
+/* =========================================================
+   WIRING
+========================================================= */
+function init(){
+  // nav
+  $$('.nav-item').forEach(i=>i.addEventListener('click',()=>go(i.dataset.screen)));
+
+  // selectors
+  const opts=FABRICS.map(f=>`<option value="${f.code}">${f.code} — ${f.name}</option>`).join('');
+  $('#explorer-select').innerHTML=opts;
+  $('#perf-select').innerHTML=`<option value="all">All fabrics (composite)</option>`+opts;
+  $('#explorer-select').value=state.selected;
+  $('#perf-select').value=state.selected;
+
+  $('#explorer-select').addEventListener('change',e=>{
+    state.selected=e.target.value;$('#perf-select').value=e.target.value;
+    renderExplorer();renderPerformance();
+  });
+  $('#perf-select').addEventListener('change',renderPerformance);
+  $('#btn-to-perf').addEventListener('click',()=>{$('#perf-select').value=state.selected;renderPerformance();go('performance');});
+
+  // search — always functional: jumps to portfolio + filters
+  $('#search').addEventListener('input',e=>{
+    state.q=e.target.value.toLowerCase().trim();
+    if(state.screen!=='portfolio')go('portfolio');
+    renderGrid();
+  });
+
+  // filters
+  $('#f-status').addEventListener('change',e=>{state.status=e.target.value;renderGrid();});
+  $('#f-perf').addEventListener('change',e=>{state.perf=e.target.value;renderGrid();});
+  $('#f-stock').addEventListener('change',e=>{state.stock=e.target.value;renderGrid();});
+  $('#f-sort').addEventListener('change',e=>{state.sort=e.target.value;renderGrid();});
+  $('#btn-reset').addEventListener('click',()=>{
+    Object.assign(state,{q:'',status:'all',perf:'all',stock:'all',sort:'revenue'});
+    $('#search').value='';$('#f-status').value='all';$('#f-perf').value='all';$('#f-stock').value='all';$('#f-sort').value='revenue';
+    renderGrid();
+  });
+
+  // attention bell
+  $('#bell-btn').addEventListener('click',e=>{e.stopPropagation();$('#bell-panel').classList.toggle('show');});
+  $('#bell-panel').addEventListener('click',e=>e.stopPropagation());
+  document.addEventListener('click',()=>$('#bell-panel').classList.remove('show'));
+
+  // initial render
+  renderChips();renderKPIs();renderGrid();renderExplorer();renderPerformance();renderAlerts();
+}
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
